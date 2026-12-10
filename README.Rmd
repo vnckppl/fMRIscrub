@@ -14,6 +14,10 @@ output: github_document
 `fMRIscrub` is a collection of routines for data-driven scrubbing (projection scrubbing and DVARS), motion scrubbing, and other fMRI denoising strategies such as anatomical CompCor, detrending, and nuisance regression. Projection scrubbing is also applicable to other outlier detection tasks involving high-dimensional data.
 
 ## Installation
+You can install the stable version from CRAN with:
+``` r
+install.packages("fMRIscrub")
+```
 
 You can install the development version of fMRIscrub from [GitHub](https://github.com/) with:
 
@@ -37,7 +41,7 @@ Two scans from the [ABIDE I](http://fcon_1000.projects.nitrc.org/indi/abide/abid
 We acknowledge the corresponding funding for the ABIDE I data:
 
 > Primary support for the work by Adriana Di Martino was provided by the (NIMH K23MH087770) and the Leon Levy Foundation.
-Primary support for the work by Michael P. Milham and the INDI team was provided by gifts from Joseph P. Healy and the Stavros Niarchos Foundation to the Child Mind Institute, as well as by an NIMH award to MPM ( NIMH R03MH096321). 
+Primary support for the work by Michael P. Milham and the INDI team was provided by gifts from Joseph P. Healy and the Stavros Niarchos Foundation to the Child Mind Institute, as well as by an NIMH award to MPM ( NIMH R03MH096321).
 
 ## Vignette
 

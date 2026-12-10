@@ -17,6 +17,10 @@ nuisance regression. Projection scrubbing is also applicable to other
 outlier detection tasks involving high-dimensional data.
 
 ## Installation
+You can install the stable version from CRAN with:
+``` r
+install.packages("fMRIscrub")
+```
 
 You can install the development version of fMRIscrub from
 [GitHub](https://github.com/) with:
