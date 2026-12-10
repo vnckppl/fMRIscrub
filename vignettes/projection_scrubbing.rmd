@@ -18,11 +18,18 @@ if (!requireNamespace("oro.nifti", quietly = TRUE)) {
 }
 
 library(oro.nifti)
+
+
+if (!requireNamespace("fastICA", quietly = TRUE)) {
+  stop("Package \"fastICA\" needed for this vignette. Please install it.", call. = FALSE)
+}
+
+library(fastICA)
 ```
 
 `fMRIscrub` is an R package that implements routines for scrubbing fMRI data, namely projection scrubbing, DVARS, and motion scrubbing with framewise displacement. Projection scrubbing is also applicable to other high-dimensional outlier detection tasks.
 
-In this vignette we will highlight the use of projection scrubbing for identifying and removing contaminated volumes from fMRI scans. Projection scrubbing works by identifying component directions in the data likely to represent transient artifacts, and then computing a composite measure for the amount of these signals at each volume. The projection can be PCA or ICA, and the composite measure is based on the linear model concept of leverage. (An earlier version of projection scrubbing was named "PCA leverage"). Like other scrubbing methods, it is designed to detect burst noise caused by artifact sources such as subject head motion. Projection scrubbing can be cited with the following papers: 
+In this vignette we will highlight the use of projection scrubbing for identifying and removing contaminated volumes from fMRI scans. Projection scrubbing works by identifying component directions in the data likely to represent transient artifacts, and then computing a composite measure for the amount of these signals at each volume. The projection can be PCA or ICA, and the composite measure is based on the linear model concept of leverage. (An earlier version of projection scrubbing was named "PCA leverage"). Like other scrubbing methods, it is designed to detect burst noise caused by artifact sources such as subject head motion. Projection scrubbing can be cited with the following papers:
 
 * Mejia, A. F., Nebel, M. B., Eloyan, A., Caffo, B. & Lindquist, M. A. PCA leverage: outlier detection for high-dimensional functional magnetic resonance imaging data. Biostatistics 18, 521–536 (2017).
 * Pham, D., McDonald, D., Ding, L., Nebel, M. B., & Mejia, A. Less is more: balancing noise reduction and data retention in fMRI with data-driven scrubbing. NeuroImage, 119972 (2023).
@@ -32,7 +39,7 @@ In this vignette we will highlight the use of projection scrubbing for identifyi
 Install the package from CRAN and load it:
 
 ```{r, warning = FALSE, message = FALSE}
-# install.packages("fMRIscrub)
+# install.packages("fMRIscrub")
 library(fMRIscrub)
 ```
 
@@ -41,10 +48,10 @@ library(fMRIscrub)
 ### Data
 
 `fMRIscrub` includes resting-state scans from two subjects in the Autism and Brain Imaging Data Exchange (ABIDE), a publicly available neuroimaging resource [(Di Martino and others, 2014)](https://doi.org/10.1038/mp.2013.78). The first scan contains several artifacts likely due periods of high subject head motion; the second has few visible artifacts. The data represent axial slices instead of the entire brain to minimize the package size of `fMRIscrub`.
- 
+
 ### Results
 
-The data for both subjects consist of a sagittal slice from an fMRI volume. The fMRI data was preprocessed with pre-processed with slice time correction, rigid body realignment estimation, spatial normalization to MNI space, and linear detrending. A brain mask has been applied to vectorize the data, forming a $T \times V$ (time by voxel) matrix. These are automatically added into the environment upon loading `fMRIscrub`:
+The data for both subjects consist of a sagittal slice from an fMRI volume. The fMRI data was pre-processed with slice time correction, rigid body realignment estimation, spatial normalization to MNI space, and linear detrending. A brain mask has been applied to vectorize the data, forming a $T \times V$ (time by voxel) matrix. These are automatically added into the environment upon loading `fMRIscrub`:
 
 ```{r}
 dim(Dat1) # subject 0050048 (Pitt); many artifacts
@@ -82,7 +89,7 @@ cowplot::plot_grid(p1, p2, nrow=1)
 
 ### fMRI image reconstruction
 
-Let's see what the problem was in the first scan. We can reconstruct the original fMRI image using the mask which was originally applied to vectorize it. 
+Let's see what the problem was in the first scan. We can reconstruct the original fMRI image using the mask which was originally applied to vectorize it.
 
 ```{r}
 # Unmask the first scan
@@ -123,7 +130,7 @@ artImg1 = artifact_images(psx)
 par(mfrow=c(1,2))
 
 # Constant voxels are deleted during the `pscrub` algorithm, so the artifact images will have
-# missing values where the constant voxels were. 
+# missing values where the constant voxels were.
 artImg1.mean = fMRItools::unvec_vol(t(artImg1$mean), Mask1)
 artImg1.top = fMRItools::unvec_vol(t(artImg1$top), Mask1)
 
@@ -138,7 +145,7 @@ The artifact images highlight the banding artifact present at this time point.
 
 ### More information about projection scrubbing
 
-As input, `pscrub` takes a $T$ x $V$ matrix, $Y$. In our case, $Y$ represents an fMRI run: each row is a vectorized volume, and each column represents the timeseries of a single data location. Next, the algorithm performs the following steps: 
+As input, `pscrub` takes a $T$ x $V$ matrix, $Y$. In our case, $Y$ represents an fMRI run: each row is a vectorized volume, and each column represents the timeseries of a single data location. Next, the algorithm performs the following steps:
 
 1. Perform a nuisance regression with four discrete cosine transform (DCT) bases to remove low-frequency trends in the data. This helps the data projection method better identify artifactual components. (More or less nuisance regressors can be specified with the `nuisance` argument.)
 
@@ -165,7 +172,7 @@ For testing purposes, we can try different projections at the same time using th
 #  the default (ICA + kurtosis), PCA + kurtosis, and ICA
 ps.Dat1.3 <- fMRIscrub:::pscrub_multi(
   Dat1, projection=c(
-    "ICA_kurt", 
+    "ICA_kurt",
     "ICA"
   ), verbose=TRUE, comps_mean_dt=1, comps_var_dt=1
 )
